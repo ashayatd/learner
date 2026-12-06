@@ -1,0 +1,44 @@
+Generate ONLY valid raw JSON (no markdown code fences, no extra commentary before or after) matching the exact schema below for my browser-based step-by-step concept trainer.
+
+Topic & Allowed Operations:
+<PASTE YOUR TOPIC AND ALLOWED SYNTAX/OPERATIONS HERE>
+
+Level Count & Curriculum Rules:
+- Generate <NUMBER_OF_LEVELS, e.g. 9 or 15> progressive levels arranged into 3 spiral tracks.
+- Early levels introduce basic operations; later levels within each track and in later tracks reuse and combine earlier operations.
+- Every level's `snippets` array must contain the exact sequence of valid moves that solves `input` -> `target` in `par` steps (so `par` equals the number of moves in `snippets`).
+- Use a single state variable consistently across `insert`, `before`, `after`, `example`, `description`, and `snippets` (for example `s` for strings or `arr` for lists).
+- Make sure `target` and `targetType` accurately reflect the final value after applying `snippets` in order (`"str"`, `"bool"`, `"list[str]"`, `"list[number]"`, etc.).
+- Escape any double quotes inside JSON strings properly (`\"`).
+
+Exact JSON Schema to Follow:
+{
+  "title": "<Short Pack Title>",
+  "concepts": [
+    {
+      "syntax": "<display signature, e.g. .append(item)>",
+      "insert": "<starter expression, e.g. arr.append('')>",
+      "returns": "<return type or behavior, e.g. list or bool>",
+      "usedFor": "<clear 1-sentence explanation of when and why to use it>",
+      "before": "<input or expression before transformation>",
+      "after": "<output after transformation>",
+      "example": "<before>  →  <after>"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "track": "Track 1: <Track Name>",
+      "title": "Level 1 — <Short Level Title>",
+      "description": "<Clear instructions telling the player what transformation to reach>",
+      "input": "<initial string, array, number, or boolean>",
+      "target": "<expected final string, array, number, or boolean>",
+      "targetType": "<str | bool | list[str] | list[number]>",
+      "par": 2,
+      "snippets": [
+        "<move 1>",
+        "<move 2>"
+      ]
+    }
+  ]
+}

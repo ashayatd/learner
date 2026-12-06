@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyBasic Tactics — Interactive Python String Lab</title>
+  <style>
+    :root {
+      --bg: #0d0f10;
+      --panel: #15191c;
+      --panel-alt: #1b2024;
+      --border: #283036;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #1f8f5f;
+      --accent-hover: #26a870;
+      --warn: #d29922;
+      --info: #58a6ff;
+      --code-bg: #090b0c;
+      --mono: "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .app { max-width: 1040px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+
+    .stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .badge {
+      background: rgba(31, 143, 95, 0.16);
+      color: #4ad295;
+      border: 1px solid rgba(31, 143, 95, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .progress-text { color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+
+    .level-bar {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .lvl-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .lvl-btn:hover { border-color: #48545e; color: var(--text); }
+    .lvl-btn.active { border-color: var(--accent); color: var(--text); background: var(--panel-alt); }
+    .lvl-btn.solved { border-color: rgba(31, 143, 95, 0.6); color: #4ad295; }
+
+    .board {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .level-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .goal-desc { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+
+    .move-counter {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    .arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .state-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .state-card.target { border-color: rgba(31, 143, 95, 0.45); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .type-pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #232a30;
+      color: #79c0ff;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      border: 1px solid #1f2428;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .ws { color: #6e7681; }
+
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback.neutral { background: var(--panel-alt); color: var(--muted); }
+    .feedback.info { background: rgba(56, 139, 253, 0.1); border-color: rgba(56, 139, 253, 0.35); color: #a5d6ff; }
+    .feedback.warn { background: rgba(210, 153, 34, 0.12); border-color: rgba(210, 153, 34, 0.4); color: #f2cc60; }
+    .feedback.success { background: rgba(31, 143, 95, 0.16); border-color: rgba(31, 143, 95, 0.5); color: #56d364; }
+
+    .trace-panel {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .trace-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .trace-steps {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .trace-node {
+      min-width: 190px;
+      max-width: 240px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+
+    .trace-node.latest { border-color: var(--info); }
+    .trace-node.goal-hit { border-color: var(--accent); }
+
+    .trace-step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .trace-op {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #79c0ff;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .trace-val {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .trace-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .editor-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .editor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .editor-label { font-weight: 600; font-size: 0.92rem; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .code-input:focus { border-color: var(--accent); }
+
+    .snippets-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .snippets-label { font-size: 0.78rem; color: var(--muted); margin-right: 2px; }
+
+    .snippet-btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--code-bg);
+      color: #a5d6ff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .snippet-btn:hover { border-color: var(--info); }
+
+    .usage-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .usage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .usage-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .usage-card:hover { border-color: var(--accent); }
+
+    .usage-syntax {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: #79c0ff;
+      font-weight: 600;
+    }
+
+    .usage-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .usage-io {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--code-bg);
+      border: 1px solid #1f2428;
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #c9d1d9;
+      word-break: break-word;
+    }
+
+    .usage-io .io-arrow {
+      color: #4ad295;
+      font-weight: 700;
+      margin: 0 4px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.secondary { background: var(--code-bg); color: var(--text); }
+    .btn.secondary:hover:not(:disabled) { border-color: #54616c; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .hidden { display: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ref-list { display: grid; gap: 10px; }
+
+    .ref-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .ref-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .ref-code { font-family: var(--mono); font-weight: 700; color: #79c0ff; }
+    .ref-ret { font-family: var(--mono); font-size: 0.75rem; color: #4ad295; }
+    .ref-use { font-size: 0.88rem; color: var(--text); margin-bottom: 4px; }
+    .ref-ex { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+
+    @media (max-width: 720px) {
+      .pipeline { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      .level-bar { grid-template-columns: repeat(5, 1fr); }
+      .input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>PyBasic Tactics</h1>
+        <p class="subtitle">Type Python string moves, watch every state hop, and learn what each syntax does</p>
+      </div>
+      <div class="stats">
+        <button id="openRefBtn" class="btn secondary">📖 Concept Reference</button>
+        <span id="trackBadge" class="badge">Track 1: Parsing Logs</span>
+        <span id="progressText" class="progress-text">0 / 9 Solved</span>
+      </div>
+    </header>
+
+    <nav id="levelBar" class="level-bar" aria-label="Level selector"></nav>
+
+    <main class="board">
+      <section class="level-header">
+        <div>
+          <h2 id="levelTitle">Level 1</h2>
+          <p id="levelGoalDesc" class="goal-desc"></p>
+        </div>
+        <div class="move-counter">
+          <span>Moves: <strong id="moveCount">0</strong> / Par <span id="parCount">2</span></span>
+        </div>
+      </section>
+
+      <div class="pipeline">
+        <div class="state-card current">
+          <div class="card-top">
+            <span class="label">CURRENT STATE (<code>s</code>)</span>
+            <span id="currentType" class="type-pill">str</span>
+          </div>
+          <pre id="currentValue" class="code-box"></pre>
+        </div>
+
+        <div class="arrow">→</div>
+
+        <div class="state-card target">
+          <div class="card-top">
+            <span class="label">TARGET OUTPUT</span>
+            <span id="targetType" class="type-pill">str</span>
+          </div>
+          <pre id="targetValue" class="code-box"></pre>
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback neutral">
+        Type a Python expression on <code>s</code> (or click a syntax helper) to make your first move.
+      </div>
+
+      <section class="trace-panel">
+        <div class="trace-title">Transformation Path (How We Reached Here)</div>
+        <div id="traceSteps" class="trace-steps"></div>
+      </section>
+
+      <section class="editor-box">
+        <div class="editor-top">
+          <span class="editor-label">Type Your Next Python Move</span>
+          <div class="controls">
+            <button id="undoBtn" class="btn secondary" disabled>↶ Undo Move</button>
+            <button id="resetBtn" class="btn secondary">↺ Reset Level</button>
+            <button id="nextBtn" class="btn primary hidden">Next Level →</button>
+          </div>
+        </div>
+
+        <form id="moveForm" class="input-row">
+          <input
+            id="codeInput"
+            class="code-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="e.g. s.strip() or s.lower() or s.split(' | ') or ' '.join(s)"
+          />
+          <button id="runBtn" class="btn primary" type="submit">Run Move</button>
+        </form>
+
+        <div id="snippetsBar" class="snippets-bar"></div>
+      </section>
+
+      <section>
+        <div class="usage-section-title">What Each Python Operation Is Used For (Click to Insert)</div>
+        <div id="usageGrid" class="usage-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="refModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="refTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="refTitle">Python String & Chunking Concept Reference</h2>
+          <p class="subtitle">Allowed operations for log parsing, cleaning LLM outputs, and text chunking</p>
+        </div>
+        <button id="closeRefBtn" class="btn secondary">✕ Close</button>
+      </div>
+      <div id="refList" class="ref-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONCEPTS = [
+      {
+        syntax: ".strip()",
+        insert: "s.strip()",
+        returns: "str",
+        usedFor: "Removes leading and trailing whitespace (spaces, tabs, \\n) from a string.",
+        before: '"  [ERROR]\\n"',
+        after: '"[ERROR]"',
+        example: '"  [ERROR]\\n".strip()  →  "[ERROR]"'
+      },
+      {
+        syntax: ".lower()",
+        insert: "s.lower()",
+        returns: "str",
+        usedFor: "Converts all uppercase letters to lowercase for case-insensitive matching or normalization.",
+        before: '"GPT-4O"',
+        after: '"gpt-4o"',
+        example: '"GPT-4O".lower()  →  "gpt-4o"'
+      },
+      {
+        syntax: ".startswith(prefix)",
+        insert: "s.startswith('')",
+        returns: "bool",
+        usedFor: "Checks if a string begins with a given prefix (great for filtering log levels like '[WARN]').",
+        before: '"[WARN] slow"',
+        after: 'True',
+        example: '"[WARN] slow".startswith("[WARN]")  →  True'
+      },
+      {
+        syntax: ".endswith(suffix)",
+        insert: "s.endswith('')",
+        returns: "bool",
+        usedFor: "Checks if a string ends with a given suffix (useful for file/chunk/marker validation).",
+        before: '"chunk_01"',
+        after: 'True',
+        example: '"chunk_01".endswith("01")  →  True'
+      },
+      {
+        syntax: "s[a:b]",
+        insert: "s[0:5]",
+        returns: "str or list",
+        usedFor: "Slices elements from index a up to (excluding) b—used for timestamps, IDs, or chunk windows.",
+        before: '"2026-12-05T14:00"[0:10]',
+        after: '"2026-12-05"',
+        example: '"2026-12-05T14:00"[0:10]  →  "2026-12-05"'
+      },
+      {
+        syntax: ".replace(old, new)",
+        insert: "s.replace('', '')",
+        returns: "str",
+        usedFor: "Replaces occurrences of a substring (like markdown fences ``` or prefixes) with another string.",
+        before: '"**bold**".replace("**", "")',
+        after: '"bold"',
+        example: '"**bold**".replace("**", "")  →  "bold"'
+      },
+      {
+        syntax: ".split(sep)",
+        insert: "s.split()",
+        returns: "list[str]",
+        usedFor: "Splits a string into a list of parts using a separator (or any whitespace if called as s.split()).",
+        before: '"a b  c".split()',
+        after: '["a", "b", "c"]',
+        example: '"a b  c".split()  →  ["a", "b", "c"]'
+      },
+      {
+        syntax: "sep.join(items)",
+        insert: "' '.join(s)",
+        returns: "str",
+        usedFor: "Joins a list of strings into a single string separated by sep—essential after chunking or splitting.",
+        before: '\'_\'.join(["rag", "chunk"])',
+        after: '"rag_chunk"',
+        example: '\'_\'.join(["rag", "chunk"])  →  "rag_chunk"'
+      },
+      {
+        syntax: 'f"{val:.2f}"',
+        insert: 'f"{float(s):.2f}"',
+        returns: "str",
+        usedFor: "Formats a numeric value to exactly 2 decimal places (useful for scores, latency, or costs).",
+        before: 'f"{float(\'0.8764\'):.2f}"',
+        after: '"0.88"',
+        example: 'f"{float(\'0.8764\'):.2f}"  →  "0.88"'
+      }
+    ];
+
+    const LEVELS = [
+      {
+        id: 1,
+        track: "Track 1: Parsing Logs",
+        title: "Level 1 — Trim & Normalize Log Level",
+        description: "Remove outer spaces/newlines and convert the log tag to lowercase so it becomes \"[error]\".",
+        input: "   [ERROR]   \n",
+        target: "[error]",
+        targetType: "str",
+        par: 2,
+        snippets: ["s.strip()", "s.lower()", "s[3:8]"]
+      },
+      {
+        id: 2,
+        track: "Track 1: Parsing Logs",
+        title: "Level 2 — Guard Before Checking Prefix",
+        description: "Clean outer whitespace first, then check if the log line starts with '[WARN]' (True).",
+        input: "  [WARN] Disk usage at 88%\n",
+        target: true,
+        targetType: "bool",
+        par: 2,
+        snippets: ["s.strip()", "s.startswith('[WARN]')", "s.lower()"]
+      },
+      {
+        id: 3,
+        track: "Track 1: Parsing Logs",
+        title: "Level 3 — Slice Timestamp & Verify Suffix",
+        description: "Trim outer spaces, slice the date '2026-12-05' using, and check if it ends with '-05'.",
+        input: "  2026-12-05T14:22:01Z INFO Request OK  ",
+        target: true,
+        targetType: "bool",
+        par: 3,
+        snippets: ["s.strip()", "s", "s.endswith('-05')"]
+      },
+      {
+        id: 4,
+        track: "Track 2: Cleaning LLM Outputs",
+        title: "Level 4 — Strip Markdown Fence & Prefix",
+        description: "Clean outer spaces, remove '```' and 'Response: ', and lowercase to get \"gpt-4o\".",
+        input: "  ```Response: GPT-4O```  \n",
+        target: "gpt-4o",
+        targetType: "str",
+        par: 4,
+        snippets: ["s.strip()", "s.replace('```', '')", "s.replace('Response: ', '')", "s.lower()"]
+      },
+      {
+        id: 5,
+        track: "Track 2: Cleaning LLM Outputs",
+        title: "Level 5 — Extract & Format Confidence Score",
+        description: "Split on ' | ', take index [0], remove 'score=', and format to 2 decimals with f\"{float(s):.2f}\".",
+        input: "score=0.87649 | status=OK",
+        target: "0.88",
+        targetType: "str",
+        par: 4,
+        snippets: ["s.split(' | ')", "s[0]", "s.replace('score=', '')", 'f"{float(s):.2f}"']
+      },
+      {
+        id: 6,
+        track: "Track 2: Cleaning LLM Outputs",
+        title: "Level 6 — Rejoin Clean Bullet Points",
+        description: "Trim outer spaces, replace '*' with '-', split on ' - ', and join with ' | - '.",
+        input: "  * fast * accurate * concise  ",
+        target: "- fast | - accurate | - concise",
+        targetType: "str",
+        par: 4,
+        snippets: ["s.strip()", "s.replace('*', '-')", "s.split(' - ')", "' | - '.join(s)"]
+      },
+      {
+        id: 7,
+        track: "Track 3: Text Chunking",
+        title: "Level 7 — Fixed-Window Token Chunk",
+        description: "Lowercase text, split into words with s.split(), slice first 3 with s[0:3], and join with ' '.",
+        input: "  RAG pipelines   chunk   documents into clean windows  ",
+        target: "rag pipelines chunk",
+        targetType: "str",
+        par: 4,
+        snippets: ["s.lower()", "s.split()", "s[0:3]", "' '.join(s)"]
+      },
+      {
+        id: 8,
+        track: "Track 3: Text Chunking",
+        title: "Level 8 — Sentence Boundary & Window Slice",
+        description: "Remove '[DOC] ', split on '. ', slice window s[1:3], and join sentences with ' / '.",
+        input: "[DOC] Init model. Load index. Run query.",
+        target: "Load index / Run query.",
+        targetType: "str",
+        par: 4,
+        snippets: ["s.replace('[DOC] ', '')", "s.split('. ')", "s[1:3]", "' / '.join(s)"]
+      },
+      {
+        id: 9,
+        track: "Track 3: Text Chunking",
+        title: "Level 9 — Full RAG Chunk & Check Pipeline",
+        description: "Remove '[CHUNK]', lowercase, split words, slice s[2:4], join with '_', and check s.endswith('_ready').",
+        input: "  [CHUNK]   Agent Memory Store Ready   \n",
+        target: true,
+        targetType: "bool",
+        par: 6,
+        snippets: ["s.replace('[CHUNK]', '')", "s.lower()", "s.split()", "s[2:4]", "'_'.join(s)", "s.endswith('_ready')"]
+      }
+    ];
+
+    let currentLevelIdx = 0;
+    let currentState = "";
+    let steps = [];
+    const solvedLevels = new Set();
+
+    const els = {
+      trackBadge: document.getElementById("trackBadge"),
+      progressText: document.getElementById("progressText"),
+      levelBar: document.getElementById("levelBar"),
+      levelTitle: document.getElementById("levelTitle"),
+      levelGoalDesc: document.getElementById("levelGoalDesc"),
+      moveCount: document.getElementById("moveCount"),
+      parCount: document.getElementById("parCount"),
+      currentType: document.getElementById("currentType"),
+      currentValue: document.getElementById("currentValue"),
+      targetType: document.getElementById("targetType"),
+      targetValue: document.getElementById("targetValue"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      traceSteps: document.getElementById("traceSteps"),
+      moveForm: document.getElementById("moveForm"),
+      codeInput: document.getElementById("codeInput"),
+      runBtn: document.getElementById("runBtn"),
+      snippetsBar: document.getElementById("snippetsBar"),
+      usageGrid: document.getElementById("usageGrid"),
+      undoBtn: document.getElementById("undoBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      openRefBtn: document.getElementById("openRefBtn"),
+      closeRefBtn: document.getElementById("closeRefBtn"),
+      refModal: document.getElementById("refModal"),
+      refList: document.getElementById("refList")
+    };
+
+    function getPythonType(val) {
+      if (typeof val === "string") return "str";
+      if (Array.isArray(val)) return "list[str]";
+      if (typeof val === "boolean") return "bool";
+      return typeof val;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .split("&").join("&amp;")
+        .split("<").join("&lt;")
+        .split(">").join("&gt;");
+    }
+
+    function formatPythonDisplay(val) {
+      if (typeof val === "string") {
+        const visual = escapeHtml(val)
+          .split(" ").join('<span class="ws">·</span>')
+          .split("\n").join('<span class="ws">↵\n</span>');
+        return '"' + visual + '"';
+      }
+      if (Array.isArray(val)) {
+        const items = val.map((item) => '"' + escapeHtml(item).split(" ").join('<span class="ws">·</span>') + '"');
+        return "[" + items.join(", ") + "]";
+      }
+      if (typeof val === "boolean") {
+        return val ? "True" : "False";
+      }
+      return String(val);
+    }
+
+    function isEqual(a, b) {
+      if (Array.isArray(a) && Array.isArray(b)) {
+        return a.length === b.length && a.every((v, i) => v === b[i]);
+      }
+      return a === b;
+    }
+
+    function setFeedback(text, kind = "neutral") {
+      els.feedbackBox.className = "feedback " + kind;
+      els.feedbackBox.textContent = text;
+    }
+
+    function evaluatePythonMove(exprRaw, s) {
+      const expr = exprRaw.trim();
+      if (!expr) return { err: "Empty move — type a Python expression like s.strip()." };
+
+      if (expr === "s.strip()") {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .strip()" };
+        return s.trim();
+      }
+
+      if (expr === "s.lower()") {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .lower()" };
+        return s.toLowerCase();
+      }
+
+      const startsMatch = expr.match(/^s\.startswith\((['"])(.*)\1\)$/);
+      if (startsMatch) {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .startswith()" };
+        return s.startsWith(startsMatch[2]);
+      }
+
+      const endsMatch = expr.match(/^s\.endswith\((['"])(.*)\1\)$/);
+      if (endsMatch) {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .endswith()" };
+        return s.endsWith(endsMatch[2]);
+      }
+
+      const repMatch = expr.match(/^s\.replace\(\s*(['"])(.*?)\1\s*,\s*(['"])(.*?)\3\s*\)$/);
+      if (repMatch) {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .replace()" };
+        return s.split(repMatch[2]).join(repMatch[4]);
+      }
+
+      if (expr === "s.split()") {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .split()" };
+        const trimmed = s.trim();
+        return trimmed === "" ? [] : trimmed.split(/\s+/);
+      }
+      const splitSepMatch = expr.match(/^s\.split\(\s*(['"])(.*?)\1\s*\)$/);
+      if (splitSepMatch) {
+        if (typeof s !== "string") return { err: "AttributeError: only str has .split()" };
+        return s.split(splitSepMatch[2]);
+      }
+
+      const joinMatch = expr.match(/^(['"])(.*?)\1\.join\(\s*s\s*\)$/);
+      if (joinMatch) {
+        if (!Array.isArray(s) && typeof s !== "string") {
+          return { err: "TypeError: can only join an iterable of strings" };
+        }
+        const arr = Array.isArray(s) ? s : s.split("");
+        if (!arr.every((item) => typeof item === "string")) {
+          return { err: "TypeError: sequence item must be str instance" };
+        }
+        return arr.join(joinMatch[2]);
+      }
+
+      const sliceMatch = expr.match(/^s\[\s*(\d*)\s*:\s*(\d*)\s*\]$/);
+      if (sliceMatch) {
+        if (typeof s !== "string" && !Array.isArray(s)) {
+          return { err: "TypeError: current value is not sliceable" };
+        }
+        const start = sliceMatch[1] === "" ? 0 : Number(sliceMatch[1]);
+        const end = sliceMatch[2] === "" ? s.length : Number(sliceMatch[2]);
+        return s.slice(start, end);
+      }
+
+      const idxMatch = expr.match(/^s\[\s*(\d+)\s*\]$/);
+      if (idxMatch) {
+        if (typeof s !== "string" && !Array.isArray(s)) {
+          return { err: "TypeError: current value is not indexable" };
+        }
+        const idx = Number(idxMatch[1]);
+        if (idx < 0 || idx >= s.length) {
+          return { err: "IndexError: index out of range" };
+        }
+        return Array.isArray(s) ? s[idx] : s[idx];
+      }
+
+      if (/^f["']\{(?:float\(s\)|s)\:\.2f\}["']$/.test(expr)) {
+        const num = Number(s);
+        if (typeof s === "boolean" || s === "" || (typeof s === "string" && s.trim() === "") || Number.isNaN(num)) {
+          return { err: "ValueError: could not convert current value to float for :.2f" };
+        }
+        return num.toFixed(2);
+      }
+
+      return {
+        err: "Unsupported or invalid syntax. Allowed: .strip(), .lower(), .startswith(), .endswith(), .replace(), .split(), .join(), s[a:b], f\"{float(s):.2f}\"."
+      };
+    }
+
+    function renderTracePalette() {
+      const lvl = LEVELS[currentLevelIdx];
+      els.traceSteps.innerHTML = "";
+
+      steps.forEach((step, index) => {
+        const node = document.createElement("div");
+        const isLast = index === steps.length - 1;
+        const hitGoal = isLast && isEqual(step.value, lvl.target);
+        node.className = "trace-node" + (isLast ? " latest" : "") + (hitGoal ? " goal-hit" : "");
+
+        const stepLabel = index === 0 ? "START (Input)" : "Step " + index;
+        const opLabel = index === 0 ? "Initial value" : step.op;
+        const valType = getPythonType(step.value);
+
+        node.innerHTML =
+          '<div class="trace-step-head"><span>' + escapeHtml(stepLabel) + '</span><span>' + escapeHtml(valType) + '</span></div>' +
+          '<div class="trace-op">' + escapeHtml(opLabel) + '</div>' +
+          '<div class="trace-val">' + formatPythonDisplay(step.value) + '</div>';
+
+        els.traceSteps.appendChild(node);
+
+        if (index < steps.length - 1) {
+          const arrow = document.createElement("div");
+          arrow.className = "trace-arrow";
+          arrow.textContent = "→";
+          els.traceSteps.appendChild(arrow);
+        }
+      });
+    }
+
+    function renderLevelBar() {
+      els.levelBar.innerHTML = "";
+      LEVELS.forEach((lvl, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "lvl-btn";
+        if (idx === currentLevelIdx) btn.classList.add("active");
+        if (solvedLevels.has(lvl.id)) btn.classList.add("solved");
+        btn.textContent = solvedLevels.has(lvl.id) ? "✓ " + lvl.id : "Lvl " + lvl.id;
+        btn.onclick = () => loadLevel(idx);
+        els.levelBar.appendChild(btn);
+      });
+      els.progressText.textContent = solvedLevels.size + " / " + LEVELS.length + " Solved";
+    }
+
+    function renderState() {
+      const lvl = LEVELS[currentLevelIdx];
+      const moveCount = steps.length - 1;
+      const solved = isEqual(currentState, lvl.target);
+
+      els.moveCount.textContent = String(moveCount);
+      els.currentType.textContent = getPythonType(currentState);
+      els.currentValue.innerHTML = formatPythonDisplay(currentState);
+      els.undoBtn.disabled = moveCount === 0;
+      els.codeInput.disabled = solved;
+      els.runBtn.disabled = solved;
+
+      renderTracePalette();
+
+      if (solved) {
+        solvedLevels.add(lvl.id);
+        renderLevelBar();
+        const parMsg = moveCount <= lvl.par
+          ? "Solved in " + moveCount + " moves (Par: " + lvl.par + ")!"
+          : "Solved in " + moveCount + " moves (Par is " + lvl.par + " — try Undo/Reset to tighten it!).";
+        setFeedback("Level Complete! " + parMsg, "success");
+        if (currentLevelIdx < LEVELS.length - 1) {
+          els.nextBtn.classList.remove("hidden");
+        }
+      } else {
+        els.nextBtn.classList.add("hidden");
+      }
+    }
+
+    function applyExpression(expr) {
+      const res = evaluatePythonMove(expr, currentState);
+      if (res && typeof res === "object" && res.err) {
+        setFeedback("Python Error: " + res.err, "warn");
+        return;
+      }
+
+      currentState = res;
+      steps.push({ op: expr.trim(), value: currentState });
+      els.codeInput.value = "";
+
+      const lvl = LEVELS[currentLevelIdx];
+      if (!isEqual(currentState, lvl.target)) {
+        setFeedback("Moved via " + expr.trim() + " → check the Transformation Path palette to see how the state & type changed.", "info");
+      }
+      renderState();
+      if (!isEqual(currentState, lvl.target)) {
+        els.codeInput.focus();
+      }
+    }
+
+    function renderUsageCards() {
+      els.usageGrid.innerHTML = "";
+      CONCEPTS.forEach((c) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "usage-card";
+        card.innerHTML =
+          '<div class="usage-syntax">' + escapeHtml(c.syntax) + ' <span class="type-pill">' + escapeHtml(c.returns) + '</span></div>' +
+          '<div class="usage-desc">' + escapeHtml(c.usedFor) + '</div>' +
+          '<div class="usage-io"><span>' + escapeHtml(c.before) + '</span><span class="io-arrow">→</span><span>' + escapeHtml(c.after) + '</span></div>';
+        card.onclick = () => {
+          els.codeInput.value = c.insert;
+          els.codeInput.focus();
+          setFeedback(c.syntax + ": " + escapeHtml(c.before) + " → " + escapeHtml(c.after), "neutral");
+        };
+        els.usageGrid.appendChild(card);
+      });
+    }
+
+    function renderReferenceModal() {
+      els.refList.innerHTML = "";
+      CONCEPTS.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "ref-item";
+        item.innerHTML =
+          '<div class="ref-top"><span class="ref-code">' + escapeHtml(c.syntax) + '</span><span class="ref-ret">returns: ' + escapeHtml(c.returns) + '</span></div>' +
+          '<div class="ref-use"><strong>Used for:</strong> ' + escapeHtml(c.usedFor) + '</div>' +
+          '<div class="ref-ex">Example: ' + escapeHtml(c.example) + '</div>';
+        els.refList.appendChild(item);
+      });
+    }
+
+    function loadLevel(idx) {
+      currentLevelIdx = idx;
+      const lvl = LEVELS[idx];
+      currentState = lvl.input;
+      steps = [{ op: "Initial input", value: lvl.input }];
+
+      els.trackBadge.textContent = lvl.track;
+      els.levelTitle.textContent = lvl.title;
+      els.levelGoalDesc.textContent = lvl.description;
+      els.parCount.textContent = String(lvl.par);
+      els.targetType.textContent = lvl.targetType === "list" ? "list[str]" : lvl.targetType;
+      els.targetValue.innerHTML = formatPythonDisplay(lvl.target);
+      els.nextBtn.classList.add("hidden");
+      els.codeInput.value = "";
+
+      els.snippetsBar.innerHTML = '<span class="snippets-label">Level hints:</span>';
+      lvl.snippets.forEach((snip) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "snippet-btn";
+        b.textContent = snip;
+        b.onclick = () => {
+          els.codeInput.value = snip;
+          els.codeInput.focus();
+        };
+        els.snippetsBar.appendChild(b);
+      });
+
+      setFeedback("Type a Python expression on s (or pick a helper below) and press Run Move.", "neutral");
+      renderLevelBar();
+      renderState();
+      els.codeInput.focus();
+    }
+
+    els.moveForm.onsubmit = (e) => {
+      e.preventDefault();
+      applyExpression(els.codeInput.value);
+    };
+
+    els.undoBtn.onclick = () => {
+      if (steps.length <= 1) return;
+      const removed = steps.pop();
+      currentState = steps[steps.length - 1].value;
+      setFeedback("Undid " + removed.op + ". Try another move!", "neutral");
+      renderState();
+    };
+
+    els.resetBtn.onclick = () => loadLevel(currentLevelIdx);
+
+    els.nextBtn.onclick = () => {
+      if (currentLevelIdx < LEVELS.length - 1) {
+        loadLevel(currentLevelIdx + 1);
+      }
+    };
+
+    els.openRefBtn.onclick = () => els.refModal.classList.add("open");
+    els.closeRefBtn.onclick = () => els.refModal.classList.remove("open");
+    els.refModal.onclick = (e) => {
+      if (e.target === els.refModal) els.refModal.classList.remove("open");
+    };
+
+    renderUsageCards();
+    renderReferenceModal();
+    loadLevel(0);
+  </script>
+</body>
+</html>

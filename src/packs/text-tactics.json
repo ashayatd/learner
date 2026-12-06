@@ -1,0 +1,257 @@
+{
+  "title": "List Tactics",
+  "concepts": [
+    {
+      "syntax": ".append(item)",
+      "insert": "arr.append('')",
+      "returns": "list",
+      "usedFor": "Adds a single item to the end of the list (useful for pushing new events, tags, or chunks).",
+      "before": "[\"init\", \"parse\"].append(\"done\")",
+      "after": "[\"init\", \"parse\", \"done\"]",
+      "example": "[\"init\", \"parse\"].append(\"done\")  →  [\"init\", \"parse\", \"done\"]"
+    },
+    {
+      "syntax": ".extend(iterable)",
+      "insert": "arr.extend([])",
+      "returns": "list",
+      "usedFor": "Appends every element from another list or sequence onto the end of the current list.",
+      "before": "[\"a\", \"b\"].extend([\"c\", \"d\"])",
+      "after": "[\"a\", \"b\", \"c\", \"d\"]",
+      "example": "[\"a\", \"b\"].extend([\"c\", \"d\"])  →  [\"a\", \"b\", \"c\", \"d\"]"
+    },
+    {
+      "syntax": ".pop(index)",
+      "insert": "arr.pop()",
+      "returns": "list",
+      "usedFor": "Removes the last item by default (or the item at an index like -1 or 0) from the list.",
+      "before": "[\"draft\", \"review\", \"temp\"].pop()",
+      "after": "[\"draft\", \"review\"]",
+      "example": "[\"draft\", \"review\", \"temp\"].pop()  →  [\"draft\", \"review\"]"
+    },
+    {
+      "syntax": ".sort()",
+      "insert": "arr.sort()",
+      "returns": "list",
+      "usedFor": "Sorts list elements in ascending order (alphabetical for strings, numeric for numbers).",
+      "before": "[30, 10, 20].sort()",
+      "after": "[10, 20, 30]",
+      "example": "[30, 10, 20].sort()  →  [10, 20, 30]"
+    },
+    {
+      "syntax": "arr[start:stop:step]",
+      "insert": "arr[::2]",
+      "returns": "list",
+      "usedFor": "Slices a sublist with optional start, stop (excluded), and step (such as every 2nd item).",
+      "before": "[10, 20, 30, 40][::2]",
+      "after": "[10, 30]",
+      "example": "[10, 20, 30, 40][::2]  →  [10, 30]"
+    },
+    {
+      "syntax": "arr[::-1]",
+      "insert": "arr[::-1]",
+      "returns": "list",
+      "usedFor": "Reverses the order of elements in the list using a step of -1 (great for latest-first feeds).",
+      "before": "[\"step1\", \"step2\", \"step3\"][::-1]",
+      "after": "[\"step3\", \"step2\", \"step1\"]",
+      "example": "[\"step1\", \"step2\", \"step3\"][::-1]  →  [\"step3\", \"step2\", \"step1\"]"
+    },
+    {
+      "syntax": "x in arr",
+      "insert": "'' in arr",
+      "returns": "bool",
+      "usedFor": "Checks whether value x is present inside the list, returning True or False.",
+      "before": "\"ready\" in [\"init\", \"ready\"]",
+      "after": "True",
+      "example": "\"ready\" in [\"init\", \"ready\"]  →  True"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "track": "Track 1: List Basics",
+      "title": "Level 1 — Append & Reverse",
+      "description": "Append 'done' to arr, then reverse the list with arr[::-1].",
+      "input": [
+        "init",
+        "fetch"
+      ],
+      "target": [
+        "done",
+        "fetch",
+        "init"
+      ],
+      "targetType": "list[str]",
+      "par": 2,
+      "snippets": [
+        "arr.append('done')",
+        "arr[::-1]"
+      ]
+    },
+    {
+      "id": 2,
+      "track": "Track 1: List Basics",
+      "title": "Level 2 — Pop & Check Membership",
+      "description": "Remove the last element with arr.pop(), then check if 'retry' is in arr.",
+      "input": [
+        "init",
+        "retry",
+        "noise"
+      ],
+      "target": true,
+      "targetType": "bool",
+      "par": 2,
+      "snippets": [
+        "arr.pop()",
+        "'retry' in arr"
+      ]
+    },
+    {
+      "id": 3,
+      "track": "Track 1: List Basics",
+      "title": "Level 3 — Extend & Sort Scores",
+      "description": "Extend arr with [15, 5], then sort ascending with arr.sort().",
+      "input": [
+        25,
+        10
+      ],
+      "target": [
+        5,
+        10,
+        15,
+        25
+      ],
+      "targetType": "list[number]",
+      "par": 2,
+      "snippets": [
+        "arr.extend([15, 5])",
+        "arr.sort()"
+      ]
+    },
+    {
+      "id": 4,
+      "track": "Track 2: Window & Step Slicing",
+      "title": "Level 4 — Step Slice & Reverse",
+      "description": "Take every 2nd item with arr[::2], then reverse with arr[::-1].",
+      "input": [
+        "c0",
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "target": [
+        "c2",
+        "c0"
+      ],
+      "targetType": "list[str]",
+      "par": 2,
+      "snippets": [
+        "arr[::2]",
+        "arr[::-1]"
+      ]
+    },
+    {
+      "id": 5,
+      "track": "Track 2: Window & Step Slicing",
+      "title": "Level 5 — Pop Tail, Slice Window & Check",
+      "description": "Pop the last item with arr.pop(), slice arr[1:3], and verify 'top_k' is in arr.",
+      "input": [
+        "low",
+        "top_k",
+        "bm25",
+        "drop"
+      ],
+      "target": true,
+      "targetType": "bool",
+      "par": 3,
+      "snippets": [
+        "arr.pop()",
+        "arr[1:3]",
+        "'top_k' in arr"
+      ]
+    },
+    {
+      "id": 6,
+      "track": "Track 2: Window & Step Slicing",
+      "title": "Level 6 — Extend, Sort & Slice Top Window",
+      "description": "Extend with [5, 40], sort ascending, and slice the middle window arr[1:3].",
+      "input": [
+        20,
+        10
+      ],
+      "target": [
+        10,
+        20
+      ],
+      "targetType": "list[number]",
+      "par": 3,
+      "snippets": [
+        "arr.extend([5, 40])",
+        "arr.sort()",
+        "arr[1:3]"
+      ]
+    },
+    {
+      "id": 7,
+      "track": "Track 3: Pipeline Combos",
+      "title": "Level 7 — Append, Reverse & Pop Oldest",
+      "description": "Append 'latest', reverse with arr[::-1], and pop the last item with arr.pop().",
+      "input": [
+        "old",
+        "mid"
+      ],
+      "target": [
+        "latest",
+        "mid"
+      ],
+      "targetType": "list[str]",
+      "par": 3,
+      "snippets": [
+        "arr.append('latest')",
+        "arr[::-1]",
+        "arr.pop()"
+      ]
+    },
+    {
+      "id": 8,
+      "track": "Track 3: Pipeline Combos",
+      "title": "Level 8 — Merge Chunks, Step & Verify",
+      "description": "Extend with ['rerank', 'final'], slice every 2nd item with arr[::2], and check 'rerank' in arr.",
+      "input": [
+        "embed",
+        "vec"
+      ],
+      "target": true,
+      "targetType": "bool",
+      "par": 3,
+      "snippets": [
+        "arr.extend(['rerank', 'final'])",
+        "arr[::2]",
+        "'rerank' in arr"
+      ]
+    },
+    {
+      "id": 9,
+      "track": "Track 3: Pipeline Combos",
+      "title": "Level 9 — Final Boss: Sort, Slice & Reverse",
+      "description": "Append 1, sort ascending with arr.sort(), slice arr[0:3], and reverse with arr[::-1].",
+      "input": [
+        4,
+        2,
+        3
+      ],
+      "target": [
+        3,
+        2,
+        1
+      ],
+      "targetType": "list[number]",
+      "par": 4,
+      "snippets": [
+        "arr.append(1)",
+        "arr.sort()",
+        "arr[0:3]",
+        "arr[::-1]"
+      ]
+    }
+  ]
+}
